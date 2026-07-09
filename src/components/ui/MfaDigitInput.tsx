@@ -70,7 +70,7 @@ export function MfaDigitInput({ value, onChange, length = 6, disabled = false }:
           onKeyDown={(e) => handleKeyDown(i, e)}
           onPaste={handlePaste}
           onFocus={(e) => e.target.select()}
-          className="size-12 rounded-xl border border-line bg-surface text-center text-lg font-semibold text-ink outline-none transition-colors focus:border-accent disabled:bg-field disabled:text-ink-faint"
+          className="size-11 rounded-xl border border-line bg-surface text-center text-lg font-semibold text-ink outline-none transition-colors focus:border-accent disabled:bg-field disabled:text-ink-faint sm:size-12"
         />
       ))}
     </div>
