@@ -1,0 +1,67 @@
+/*
+ * Design tokens extracted from the "Web Assessment Design Screenshot Pack".
+ * Brand-variable tokens are defined per brand on the <html data-brand> attribute;
+ * everything else (neutrals, semantic, data-viz) is shared across brands.
+ * Flipping data-brand between "BB" and "PB" re-themes the entire app.
+ */
+
+:root {
+  /* ---- Neutrals (shared) ---- */
+  --canvas: #f7f9fc;
+  --surface: #ffffff;
+  --line: #e4e9f2;
+  --ink: #101828;
+  --ink-soft: #6b7688;
+  --ink-faint: #98a2b3;
+  --field-fill: #f3f5f8;
+
+  /* ---- Semantic / data-viz (shared) ---- */
+  --success: #16b364;
+  --success-bright: #2bd576;
+  --danger: #e5484d;
+  --danger-soft: #f4526a;
+  --gold: #d9a441;
+  --gold-soft: #c9a55c;
+  --mint: #dff3f0;
+
+  /* Category pastels for transaction icon chips */
+  --cat-green: #d9f5e5;
+  --cat-purple: #eae4fb;
+  --cat-blue: #dcebfb;
+  --cat-pink: #fbdce9;
+  --cat-yellow: #fbf0ce;
+  --cat-red: #fbdcdd;
+
+  /* Credit-card visual gradient (same in both brands) */
+  --cc-grad-1: #1b1464;
+  --cc-grad-2: #3a1e7a;
+
+  /* ---- Typography ---- */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ---- BB (blue) — default brand ---- */
+:root,
+[data-brand='BB'] {
+  --accent: #2653d9;
+  --accent-strong: #152b66;
+  --accent-tint: #eef3fb;
+  --btn-disabled: #a9bcd9;
+  --brand-dark-1: #0a1428;
+  --brand-dark-2: #10234a;
+  --hero-grad-1: #0b1b3a;
+  --hero-grad-2: #16337a;
+}
+
+/* ---- PB (pink) ---- */
+[data-brand='PB'] {
+  --accent: #e32d89;
+  --accent-strong: #e5308c;
+  --accent-tint: #fdeff6;
+  --btn-disabled: #f2b7d4;
+  --brand-dark-1: #3d0a2e;
+  --brand-dark-2: #5c1042;
+  --hero-grad-1: #8e1560;
+  --hero-grad-2: #c0176e;
+}
