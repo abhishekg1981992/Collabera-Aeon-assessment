@@ -35,9 +35,9 @@ describe('api client', () => {
 
   it('maps a network failure to a NETWORK ApiError', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('failed to fetch')))
-    const error = await apiGet('/api/health').catch((e) => e)
+    const error = await apiGet('/api/health').catch((e: unknown) => e)
     expect(error).toBeInstanceOf(ApiError)
-    expect(error.code).toBe('NETWORK')
+    expect((error as ApiError).code).toBe('NETWORK')
   })
 
   it('attaches the bearer token when provided', async () => {

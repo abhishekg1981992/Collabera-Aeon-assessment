@@ -41,7 +41,7 @@ describe('useIdleSession', () => {
 
   it('logs out at 30s total since last activity', () => {
     const store = makeStore({ token: 'tok', role: 'maker' })
-    const { result } = renderHook(() => useIdleSession(true), { wrapper: wrapper(store) })
+    renderHook(() => useIdleSession(true), { wrapper: wrapper(store) })
 
     act(() => {
       vi.advanceTimersByTime(30_100)
