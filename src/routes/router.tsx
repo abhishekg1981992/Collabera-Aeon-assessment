@@ -1,12 +1,10 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { LoginPage } from '../pages/login/LoginPage.tsx'
+import { OverviewPage } from '../pages/dashboard/OverviewPage.tsx'
 import { ProtectedLayout } from './ProtectedLayout.tsx'
 import { RequireRole } from './RequireRole.tsx'
 
-// Placeholders until the dashboard pages land.
-function OverviewPlaceholder() {
-  return <div className="p-10 font-display text-2xl">Overview</div>
-}
+// Placeholder until the transactions page lands.
 function TransactionsPlaceholder() {
   return <div className="p-10 font-display text-2xl">Transactions</div>
 }
@@ -16,7 +14,7 @@ export const router = createBrowserRouter([
   {
     element: <ProtectedLayout />,
     children: [
-      { path: '/dashboard', element: <OverviewPlaceholder /> },
+      { path: '/dashboard', element: <OverviewPage /> },
       {
         path: '/dashboard/transactions',
         element: (
