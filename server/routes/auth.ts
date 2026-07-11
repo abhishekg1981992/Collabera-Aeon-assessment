@@ -22,6 +22,24 @@ export function authRoutes(store: SessionStore): Router {
       return
     }
 
+    const respondWith = (record: { word: string; issuedAt: number }) =>
+      res.json({
+        secureWord: record.word,
+        issuedAt: record.issuedAt,
+        expiresIn: SECURE_WORD_TTL_MS / 1000,
+      })
+
+    // Idempotent within the word's lifetime: a still-valid word is returned
+    // unchanged (with its original issuedAt, so the countdown stays accurate)
+    // rather than minted anew on every request.
+    const existing = store.getSecureWord(email)
+    if (existing && !store.isSecureWordExpired(existing)) {
+      respondWith(existing)
+      return
+    }
+
+    // Only minting a fresh word is rate-limited (e.g. after the previous word
+    // was consumed by login and a new one is requested within 10s).
     const retryAfterMs = store.secureWordRetryAfterMs(email)
     if (retryAfterMs > 0) {
       const seconds = Math.ceil(retryAfterMs / 1000)
@@ -34,12 +52,7 @@ export function authRoutes(store: SessionStore): Router {
 
     // Issued for any well-formed email so responses don't reveal which
     // accounts exist; credentials are only checked at the login step.
-    const record = store.issueSecureWord(email)
-    res.json({
-      secureWord: record.word,
-      issuedAt: record.issuedAt,
-      expiresIn: SECURE_WORD_TTL_MS / 1000,
-    })
+    respondWith(store.issueSecureWord(email))
   })
 
   router.post('/login', (req, res) => {

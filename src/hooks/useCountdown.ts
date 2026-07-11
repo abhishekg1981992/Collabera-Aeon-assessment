@@ -5,23 +5,23 @@ interface Countdown {
   expired: boolean
 }
 
-/** Ticks once per second toward the expiry of something issued at `issuedAt`. */
+/**
+ * Ticks once per second toward the expiry of something issued at `issuedAt`.
+ * `secondsLeft` is derived during render (not stored in lagging state), so a
+ * new `issuedAt` is reflected on the same render — the interval only nudges a
+ * re-render each second.
+ */
 export function useCountdown(issuedAt: number, ttlSeconds: number): Countdown {
-  const compute = () =>
-    Math.max(0, Math.ceil((issuedAt + ttlSeconds * 1000 - Date.now()) / 1000))
+  const [, forceTick] = useState(0)
 
-  const [secondsLeft, setSecondsLeft] = useState(compute)
+  const secondsLeft = Math.max(0, Math.ceil((issuedAt + ttlSeconds * 1000 - Date.now()) / 1000))
+  const expired = secondsLeft <= 0
 
   useEffect(() => {
-    setSecondsLeft(compute())
-    const timer = setInterval(() => {
-      const next = compute()
-      setSecondsLeft(next)
-      if (next <= 0) clearInterval(timer)
-    }, 1000)
+    if (expired) return
+    const timer = setInterval(() => forceTick((t) => t + 1), 1000)
     return () => clearInterval(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [issuedAt, ttlSeconds])
+  }, [issuedAt, ttlSeconds, expired])
 
-  return { secondsLeft, expired: secondsLeft <= 0 }
+  return { secondsLeft, expired }
 }

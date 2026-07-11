@@ -51,9 +51,36 @@ describe('POST /api/getSecureWord', () => {
     expect(res.body.error.code).toBe('INVALID_EMAIL')
   })
 
-  it('rate-limits repeat requests within 10s, then allows again', async () => {
+  it('returns the same word for repeat requests within its 60s life', async () => {
     const t = testApp()
-    await issueWord(t.app)
+    const first = await request(t.app).post('/api/getSecureWord').send({ email: MAKER })
+    t.advance(5_000)
+    const second = await request(t.app).post('/api/getSecureWord').send({ email: MAKER })
+
+    expect(second.status).toBe(200)
+    expect(second.body.secureWord).toBe(first.body.secureWord)
+    expect(second.body.issuedAt).toBe(first.body.issuedAt)
+  })
+
+  it('mints a fresh word once the previous one has expired', async () => {
+    const t = testApp()
+    const first = await request(t.app).post('/api/getSecureWord').send({ email: MAKER })
+    t.advance(60_001)
+    const next = await request(t.app).post('/api/getSecureWord').send({ email: MAKER })
+
+    expect(next.status).toBe(200)
+    // A later issuedAt proves a fresh word was minted rather than the old one returned.
+    expect(next.body.issuedAt).toBeGreaterThan(first.body.issuedAt)
+  })
+
+  it('rate-limits minting a new word within 10s of consuming the last one', async () => {
+    const t = testApp()
+    const word = await issueWord(t.app)
+    // A successful login consumes the word (single-use), so the next request
+    // must mint — and that mint is rate-limited within 10s.
+    await request(t.app)
+      .post('/api/login')
+      .send({ email: MAKER, secureWord: word, hashedPassword: expectedLoginHash(PASSWORD, word) })
 
     const blocked = await request(t.app).post('/api/getSecureWord').send({ email: MAKER })
     expect(blocked.status).toBe(429)

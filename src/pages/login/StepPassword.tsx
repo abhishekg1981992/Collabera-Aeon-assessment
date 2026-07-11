@@ -4,7 +4,7 @@ import { SecureWordBox } from '../../components/ui/SecureWordBox.tsx'
 import { TextField } from '../../components/ui/TextField.tsx'
 import { EyeIcon, EyeOffIcon } from '../../components/ui/icons.tsx'
 import { useCountdown } from '../../hooks/useCountdown.ts'
-import { secureWordExpired, submitLogin } from '../../store/authSlice.ts'
+import { requestSecureWord, secureWordExpired, submitLogin } from '../../store/authSlice.ts'
 import { useAppDispatch, useAppSelector } from '../../store/hooks.ts'
 
 export function StepPassword() {
@@ -33,6 +33,13 @@ export function StepPassword() {
     void dispatch(submitLogin({ password }))
   }
 
+  // Expiry recovery: fetch a fresh word in place and reset the password field.
+  function handleRefresh() {
+    if (!email) return
+    setPassword('')
+    void dispatch(requestSecureWord({ email }))
+  }
+
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <div className="space-y-1">
@@ -51,6 +58,7 @@ export function StepPassword() {
         placeholder="Enter your password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
+        disabled={expired}
         autoFocus
         trailing={
           <button
@@ -70,9 +78,20 @@ export function StepPassword() {
         </p>
       )}
 
-      <PillButton type="submit" fullWidth disabled={!canSubmit} loading={status === 'loading'}>
-        Sign In
-      </PillButton>
+      {expired ? (
+        <PillButton
+          type="button"
+          fullWidth
+          onClick={handleRefresh}
+          loading={status === 'loading'}
+        >
+          Request a new secure word
+        </PillButton>
+      ) : (
+        <PillButton type="submit" fullWidth disabled={!canSubmit} loading={status === 'loading'}>
+          Sign In
+        </PillButton>
+      )}
 
       <p className="text-center text-xs text-ink-faint">
         Demo: use <code className="font-mono">"password123"</code>
